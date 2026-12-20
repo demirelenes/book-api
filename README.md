@@ -36,7 +36,7 @@ Node.js-based API for anonymous creation/getting of books using MongoDB as the d
    ```
    npm start
    ```
-5. To run tests for book endpoints
+5. Run the unit tests
    ```
    npm test
    ```
@@ -50,7 +50,7 @@ Request Body
 {
   "name": "Franz Kafka",
   "country": "Czech",
-  "birthDate": "03.06.1924"
+  "birthDate": "1883-07-03"
 }
 
 ```
@@ -58,16 +58,16 @@ Request Body
 Response Body
 ```json
 {
-  "_id": "123",
+  "_id": "65f000000000000000000001",
   "name": "Franz Kafka",
   "country": "Czech",
-  "birthDate": "03.06.1924",
+  "birthDate": "1883-07-03T00:00:00.000Z",
   "__v": 0
 }
 
 ```
 
-```GET /api/authors``` Retrieve all authors
+```GET /api/authors``` Retrieve a page of authors
 
 ```DELETE /api/authors/:id``` Delete an author by ID
 
@@ -77,7 +77,7 @@ Request Body
 ```json
 {
   "title": "The Metamorphosis",
-  "author": "123", // ObjectId of Author
+  "author": "65f000000000000000000001",
   "price": 29.99,
   "isbn": "978-3-16-148410-0",
   "language": "English",
@@ -90,9 +90,9 @@ Request Body
 Response Body
 ```json
 {
-  "_id": "345",
+  "_id": "65f000000000000000000002",
   "title": "The Metamorphosis",
-  "author": "123", // ObjectId of Author
+  "author": "65f000000000000000000001",
   "price": 29.99,
   "isbn": "978-3-16-148410-0",
   "language": "English",
@@ -103,10 +103,21 @@ Response Body
 
 ```
 
-```GET /api/books``` Retrieve all books
+```GET /api/books``` Retrieve a page of books
 
 ```GET /api/books/:id``` Retrieve a book by ID
 
 ```PUT /api/books/:id``` Update a book by ID (Request Body: Fields to update)
 
 ```DELETE /api/books/:id``` Delete a book by ID
+
+## API behavior
+
+- Pass an existing author ID when creating a book or changing its author. Missing authors return 404. Delete or reassign an author's books before deleting the author.
+- Duplicate ISBNs and deletion of an author with books return 409. Invalid IDs, malformed dates and validation errors return 400. Submit birth dates as YYYY-MM-DD.
+- Lists return arrays ordered by ID. Both endpoints accept positive integer page and limit parameters, for example `GET /api/books?page=2&limit=20`. The defaults are page 1 and limit 20. The maximum limit is 100.
+- Server startup waits for MongoDB and the book index. Use a replica set for atomic cross-collection changes. Standalone MongoDB coordinates author changes only within one API process.
+
+## Integration tests
+
+Set `TEST_MONGODB_URI` to a disposable local MongoDB instance and run `npm test`. The suite creates and removes a uniquely named test database. Without this variable the database tests are skipped.
