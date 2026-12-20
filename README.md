@@ -11,7 +11,7 @@ Node.js-based API for anonymous creation/getting of books using MongoDB as the d
 
 ## Technologies Used
 
-- Node.js v21.7.3
+- Node.js 24 LTS
 - Express.js
 - MongoDB
 - JavaScript (ES6+)
@@ -25,11 +25,12 @@ Node.js-based API for anonymous creation/getting of books using MongoDB as the d
 2. Install dependencies:
    ```bash
    cd book-api
-   npm install
+   npm ci
    ```
-3. Set up environment variables: Create a .env file in the root directory and define following variable (If you want to run the project on port other than 3000, you can define PORT as well):
+3. Copy `.env.example` to `.env` and configure your local MongoDB instance. Keep credentials out of Git. The defaults are
    ```
    MONGODB_URI=mongodb://127.0.0.1:27017/book_api
+   PORT=3000
    ```
 4. Start the app 
    ```

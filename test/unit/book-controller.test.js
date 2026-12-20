@@ -1,15 +1,12 @@
-import { jest } from '@jest/globals'
+import { describe, expect, it, vi } from 'vitest';
 import bookController from '../../lib/controllers/book-controller.js';
 import bookService from '../../lib/services/book-service.js';
 
-// Mocking the book service module to isolate unit tests
-jest.mock('../../lib/services/book-service.js');
-
-const mockedCreateBook = jest.fn();
-const mockedGetAllBooks = jest.fn();
-const mockedGetBookById = jest.fn();
-const mockedUpdateBook = jest.fn();
-const mockedDeleteBook = jest.fn();
+const mockedCreateBook = vi.fn();
+const mockedGetAllBooks = vi.fn();
+const mockedGetBookById = vi.fn();
+const mockedUpdateBook = vi.fn();
+const mockedDeleteBook = vi.fn();
 
 bookService.createBook = mockedCreateBook;
 bookService.getAllBooks = mockedGetAllBooks;
@@ -39,12 +36,12 @@ describe('bookController', () => {
 
       // Mock response object with status and JSON methods
       const mockRes = { 
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
 
       // Mock next function
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
       mockedCreateBook.mockResolvedValue(newBook);
 
@@ -77,12 +74,12 @@ describe('bookController', () => {
         } 
       };
       const mockRes = { 
-        status: jest.fn().mockReturnThis(), 
-        json: jest.fn() 
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
   
-      bookService.createBook = jest.fn().mockRejectedValue(new Error('Database connection error'));
+      bookService.createBook = vi.fn().mockRejectedValue(new Error('Database connection error'));
   
       await bookController.createBook(mockReq, mockRes, mockNext);
   
@@ -104,12 +101,12 @@ describe('bookController', () => {
         } 
       };
       const mockRes = { 
-        status: jest.fn().mockReturnThis(), 
-        json: jest.fn() 
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
   
-      bookService.createBook = jest.fn().mockRejectedValue(new Error('A book with the same ISBN already exists'));
+      bookService.createBook = vi.fn().mockRejectedValue(new Error('A book with the same ISBN already exists'));
   
       await bookController.createBook(mockReq, mockRes, mockNext);
   
@@ -125,10 +122,10 @@ describe('bookController', () => {
     it('should return all books', async () => {
       const mockReq = {};
       const mockRes = {
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
       const expectedBooks = [
         { 
@@ -163,10 +160,10 @@ describe('bookController', () => {
     it('should handle errors if getAllBooks fails', async () => {
       const mockReq = {};
       const mockRes = {
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
       const error = new Error('Database connection error');
       mockedGetAllBooks.mockRejectedValue(error);
@@ -184,10 +181,10 @@ describe('bookController', () => {
     it('should return a book by ID', async () => {
       const mockReq = { params: { id: '123' } };
       const mockRes = {
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
       const expectedBook = { 
         title: 'Book 1', 
@@ -211,12 +208,12 @@ describe('bookController', () => {
     it('should handle errors if book not found', async () => {
       const mockReq = { params: { id: '123' } };
       const mockRes = {
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
-      const error = new Error('Book not found');
+      const error = Object.assign(new Error('Book not found'), { status: 404 });
       mockedGetBookById.mockResolvedValue(null);
 
       await bookController.getBookById(mockReq, mockRes, mockNext);
@@ -234,10 +231,10 @@ describe('bookController', () => {
         body: { title: 'Updated Book Title' }
       };
       const mockRes = {
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
       const updatedBook = { title: 'Updated Book Title', author: 'Author 1' };
 
@@ -256,12 +253,12 @@ describe('bookController', () => {
         body: { title: 'Updated Book Title' }
       };
       const mockRes = {
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
-      const error = new Error('Book not found');
+      const error = Object.assign(new Error('Book not found'), { status: 404 });
       mockedUpdateBook.mockResolvedValue(null);
 
       await bookController.updateBook(mockReq, mockRes, mockNext);
@@ -276,10 +273,10 @@ describe('bookController', () => {
     it('should delete a book by ID', async () => {
       const mockReq = { params: { id: '123' } };
       const mockRes = {
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
       const deletedMessage = { message: 'Book deleted successfully' };
 
@@ -295,12 +292,12 @@ describe('bookController', () => {
     it('should handle errors if book not found', async () => {
       const mockReq = { params: { id: '123' } };
       const mockRes = {
-        status: jest.fn().mockReturnThis(),
-        json: jest.fn()
+        status: vi.fn().mockReturnThis(),
+        json: vi.fn()
       };
-      const mockNext = jest.fn();
+      const mockNext = vi.fn();
 
-      const error = new Error('Book not found');
+      const error = Object.assign(new Error('Book not found'), { status: 404 });
       mockedDeleteBook.mockResolvedValue(false);
 
       await bookController.deleteBook(mockReq, mockRes, mockNext);
